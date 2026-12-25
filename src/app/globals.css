@@ -1,0 +1,198 @@
+/* Only the code: scanning .data would rebuild the page on every canvas change. */
+@import "tailwindcss" source("..");
+
+:root {
+  --background: #0e0c12;
+  --foreground: #f4efe6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument);
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-serif {
+  font-family: var(--font-instrument), Georgia, serif;
+}
+
+::selection {
+  background: #e8a87c;
+  color: #1a1612;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.canvas-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.canvas-dot-grid-dense {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.glass-panel {
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-dock {
+  background: rgba(18, 19, 22, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 24px rgba(139, 92, 246, 0.1);
+}
+
+.obsidian-surface {
+  background: #090a0d;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ---- agents at work ---- */
+
+.agent-cursor,
+.agent-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.agent-cursor {
+  transition: opacity 0.4s;
+}
+.agent-idle {
+  opacity: 0.45;
+}
+.agent-arrow {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.agent-label {
+  position: absolute;
+  top: 17px;
+  left: 13px;
+  display: flex;
+  gap: 5px;
+  border-radius: 4px 11px 11px;
+  background: var(--by);
+  color: #fff;
+  padding: 2px 9px 3px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+.agent-label b {
+  font-weight: 600;
+}
+.agent-label span {
+  opacity: 0.88;
+}
+[data-side="left"] > .agent-label {
+  right: calc(100% + 2px);
+  left: auto;
+  border-radius: 11px 4px 11px 11px;
+}
+[data-up="true"] > .agent-label {
+  top: -16px;
+}
+/* Off screen: the arrow points the way, and the label brings you there. */
+[data-away="true"] > .agent-arrow {
+  rotate: var(--turn, 0deg);
+  transform-origin: 2px 2px;
+}
+[data-away="true"] > .agent-label {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.agent-box {
+  border: 1.5px solid var(--by);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--by) 9%, transparent);
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.agent-box[data-on="true"] {
+  opacity: 1;
+}
+/* Only being looked at: nothing here changes. */
+.agent-box:is([data-verb="read"], [data-verb="look"]) {
+  border-style: dashed;
+  background: none;
+}
+
+/* A new board: its frame is pulled open by the cursor, then the page appears in it. */
+@keyframes board-appears {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes frame-opens {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  80%,
+  to {
+    clip-path: inset(-3px);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board-fresh > :not(.board-outline) {
+    animation: board-appears 0.42s ease-out 0.86s backwards;
+  }
+}
+.board-outline {
+  position: absolute;
+  inset: 32px 0 0;
+  border: 3px solid var(--by);
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  animation: frame-opens 0.72s cubic-bezier(0.3, 0.1, 0.4, 1) 0.4s backwards;
+}
+
+/* The page before a change, on its way out. */
+@keyframes page-leaves {
+  to {
+    opacity: 0;
+  }
+}
+.page-leaving {
+  z-index: 1;
+  pointer-events: none;
+  animation: page-leaves 0.3s ease-out 0.38s both;
+}

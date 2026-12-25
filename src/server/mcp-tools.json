@@ -1,0 +1,116 @@
+[
+  {
+    "name": "canvas_list",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "description": "Boards on the user's live canvas, plus what they have selected, their open comments and render errors. Call first.",
+    "inputSchema": { "type": "object", "properties": { "as": { "type": "string" }, "find": { "type": "string", "description": "Only boards whose title or id contains this" } } }
+  },
+  {
+    "name": "canvas_read",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "description": "Read a board's source. Long sources return an outline; then ask for lines or find.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "as": { "type": "string", "description": "For subagents only: your own short name" },
+        "id": { "type": "string", "description": "Board id or title" },
+        "lines": { "type": "string", "description": "e.g. \"40-90\", or \"all\"" },
+        "find": { "type": "string", "description": "Only lines around this text" },
+        "rev": { "type": "number", "description": "Revision you already have; replies \"unchanged\" if current" }
+      },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "canvas_write",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "description": "Add a board, or replace one completely when id is given. For changes to an existing board use canvas_edit. HTML documents, React (App or default export; lucide-react, recharts, framer-motion, d3, lodash and @/components/ui work), Claude .dc.html, or kind note for text on the canvas. Tailwind classes work. A link to another board's title moves there.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "as": { "type": "string", "description": "For subagents only: your own short name" },
+        "title": { "type": "string" },
+        "code": { "type": "string" },
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["html", "react", "svg", "markdown", "mermaid", "design", "note"] },
+        "width": { "type": "number" },
+        "height": { "type": "number" }
+      },
+      "required": ["code"]
+    }
+  },
+  {
+    "name": "canvas_edit",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "description": "Change part of a board with find/replace. Replies with the changed lines and any render error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "as": { "type": "string", "description": "For subagents only: your own short name" },
+        "id": { "type": "string" },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "find": { "type": "string", "description": "Exact text, unique in the board" },
+              "replace": { "type": "string" },
+              "all": { "type": "boolean" }
+            },
+            "required": ["find", "replace"]
+          }
+        },
+        "title": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "resolve": { "type": "array", "items": { "type": "string" }, "description": "Comment ids this change settles" }
+      },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "canvas_import",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "description": "Put files on the canvas without reading them into this chat: a Claude design canvas or artifact, a ZIP, or a folder or file of HTML, JSX, SVG or Markdown. Importing the same files again updates their boards. For a claude.ai link, save its files and assets with the Claude artifacts connector first, then pass that folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "as": { "type": "string" }, "path": { "type": "string", "description": "Absolute path" }, "name": { "type": "string" } },
+      "required": ["path"]
+    }
+  },
+  {
+    "name": "canvas_tweak",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "description": "Set a board's knobs (listed by canvas_read) without touching code.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "as": { "type": "string" }, "id": { "type": "string" }, "values": { "type": "object" } },
+      "required": ["id", "values"]
+    }
+  },
+  {
+    "name": "canvas_block",
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false },
+    "description": "Ready-made React sections (hero, bento, pricing, dashboard). With query: list them. With id: place one, no code needed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "as": { "type": "string" }, "query": { "type": "string" }, "id": { "type": "string" }, "title": { "type": "string" } }
+    }
+  },
+  {
+    "name": "canvas_screenshot",
+    "annotations": { "readOnlyHint": true, "openWorldHint": false },
+    "description": "See a board as an image. Use sparingly: canvas_edit already reports render errors.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "as": { "type": "string" }, "id": { "type": "string" }, "width": { "type": "number", "description": "Max pixels, default 768" } },
+      "required": ["id"]
+    }
+  },
+  {
+    "name": "canvas_delete",
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false },
+    "description": "Remove a board.",
+    "inputSchema": { "type": "object", "properties": { "as": { "type": "string" }, "id": { "type": "string" } }, "required": ["id"] }
+  }
+]
